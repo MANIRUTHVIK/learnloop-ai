@@ -6,6 +6,7 @@ import { assessments, quizAttempts } from "@/db/schema";
 import { getSession } from "@/lib/auth/session";
 import { AppShell } from "@/components/app-shell";
 import { QuizRunner } from "@/components/quiz-runner";
+import { WorkspaceLoader } from "@/components/workspace-loader";
 
 async function AssessmentTakeContent({
   params,
@@ -74,13 +75,7 @@ export default function AssessmentTakePage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
-          Loading assessment...
-        </div>
-      }
-    >
+    <Suspense fallback={<WorkspaceLoader title="Loading assessment..." />}>
       <AssessmentTakeContent params={params} />
     </Suspense>
   );

@@ -8,6 +8,7 @@ import { documents, documentChunks, topics } from "@/db/schema";
 import { getSession } from "@/lib/auth/session";
 import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/ui/badge";
+import { WorkspaceLoader } from "@/components/workspace-loader";
 import {
   Card,
   CardContent,
@@ -208,11 +209,7 @@ export default function DocumentDetailPage({
 }) {
   return (
     <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
-          Loading document outline...
-        </div>
-      }
+      fallback={<WorkspaceLoader title="Loading document outline..." />}
     >
       <DocumentDetailContent params={params} />
     </Suspense>

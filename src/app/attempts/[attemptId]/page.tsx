@@ -21,6 +21,7 @@ import {
 import { getSession } from "@/lib/auth/session";
 import { AppShell } from "@/components/app-shell";
 import { AttemptDiagnosisPanel } from "@/components/attempt-diagnosis-panel";
+import { WorkspaceLoader } from "@/components/workspace-loader";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -257,13 +258,7 @@ export default function AttemptResultPage({
   params: Promise<{ attemptId: string }>;
 }) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
-          Loading results...
-        </div>
-      }
-    >
+    <Suspense fallback={<WorkspaceLoader title="Loading results..." />}>
       <AttemptResultContent params={params} />
     </Suspense>
   );
