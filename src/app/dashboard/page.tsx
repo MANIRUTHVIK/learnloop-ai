@@ -3,14 +3,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { and, desc, eq, lte, sql } from "drizzle-orm";
 import {
-  FileText,
-  Layers,
-  Repeat,
-  ClipboardCheck,
-  MessageSquare,
-  CalendarClock,
   ArrowRight,
   CheckCircle2,
+  Clock,
+  FileText,
+  Layers,
+  MessageSquare,
+  CalendarClock,
+  ClipboardCheck,
   TrendingUp,
 } from "lucide-react";
 import { getDb } from "@/db";
@@ -29,15 +29,7 @@ import {
   ScoreProgressChart,
   type ScorePoint,
 } from "@/components/dashboard-charts";
-
-const LOOP_STEPS = [
-  "Upload",
-  "Understand",
-  "Learn",
-  "Assess",
-  "Diagnose",
-  "Improve",
-];
+import { Button } from "@/components/ui/button";
 
 async function DashboardContent() {
   const session = await getSession();
@@ -103,248 +95,255 @@ async function DashboardContent() {
       : null;
 
   const latestPlan = latestPlans[0];
+  const nextPlanItem = latestPlan?.items.find((i) => !i.completed) ?? null;
   const planCompleted = latestPlan
     ? latestPlan.items.filter((i) => i.completed).length
     : 0;
   const planTotal = latestPlan ? latestPlan.items.length : 0;
 
+  const totalDocs = docCount?.count ?? 0;
+  const totalCards = cardCount?.count ?? 0;
+  const dueNumber = dueCount?.count ?? 0;
+
   const chartData: ScorePoint[] = [...recentAttempts]
     .reverse()
     .map((a, idx) => ({
-      label: `#${idx + 1}`,
+      label: `Attempt ${idx + 1}`,
       score: Math.round(a.score ?? 0),
       title: a.assessmentTitle,
     }));
 
-  const dueNumber = dueCount?.count ?? 0;
+  // Determine the single clearest "What to study next" action
+  let nextAction = {
+    eyebrow: "What to study next",
+    title: "Upload your first study notes",
+    description:
+      "Add a PDF, DOCX, PPTX, or Markdown file to extract topics and generate practice material.",
+    href: "/documents",
+    cta: "Upload notes",
+  };
 
-  const LEARNING_MODULES = [
-    {
-      title: "Study Documents",
-      description:
-        "Upload & organize PDFs, lecture slides, and study notes.",
-      actionText: "Manage documents",
-      icon: FileText,
-      href: "/documents",
-      iconClass: "bg-[#e2dfff]/60 text-[#3525cd]",
-      badge: null as string | null,
-    },
-    {
-      title: "Smart Flashcards",
-      description:
-        "AI-generated active recall decks tailored to your notes.",
-      actionText: "Review flashcards",
-      icon: Layers,
-      href: "/flashcards",
-      iconClass: "bg-[#e2dfff]/60 text-[#3525cd]",
-      badge: dueNumber > 0 ? `${dueNumber} due` : null,
-    },
-    {
-      title: "Spaced Revision",
-      description:
-        "Adaptive review schedule optimized for long-term retention.",
-      actionText: "Open schedule",
-      icon: Repeat,
-      href: "/revision",
-      iconClass: "bg-[#e2dfff]/60 text-[#3525cd]",
-      badge: null,
-    },
-    {
-      title: "Assessments",
-      description:
-        "Practice quizzes & diagnostic tests to pinpoint knowledge gaps.",
-      actionText: "Start assessment",
-      icon: ClipboardCheck,
-      href: "/assessments",
-      iconClass: "bg-[#6cf8bb]/50 text-[#006c49]",
-      badge: null,
-    },
-    {
-      title: "Study Planner",
-      description:
-        "Personalized daily & weekly goals to keep your momentum steady.",
-      actionText: latestPlan
-        ? `View study plan (${planCompleted}/${planTotal})`
-        : "View study plan",
-      icon: CalendarClock,
+  if (nextPlanItem) {
+    nextAction = {
+      eyebrow: "What to study next",
+      title: `${nextPlanItem.topicName}: ${nextPlanItem.activity}`,
+      description: `From "${latestPlan.title}" · Estimated ${nextPlanItem.estimatedMinutes} min (${planCompleted} of ${planTotal} tasks completed).`,
       href: "/planner",
-      iconClass: "bg-[#6cf8bb]/50 text-[#006c49]",
-      badge: null,
-    },
-    {
-      title: "AI Tutor",
+      cta: "Continue study plan",
+    };
+  } else if (dueNumber > 0) {
+    nextAction = {
+      eyebrow: "What to study next",
+      title: `Review ${dueNumber} due flashcard${dueNumber === 1 ? "" : "s"}`,
       description:
-        "Ask questions grounded directly in your uploaded study materials.",
-      actionText: "Ask AI Tutor",
-      icon: MessageSquare,
-      href: "/tutor",
-      iconClass: "bg-[#4f46e5] text-white",
-      badge: null,
-    },
-  ];
+        "Short active-recall sessions keep key definitions fresh before your next quiz.",
+      href: "/revision",
+      cta: "Start revision",
+    };
+  } else if (totalDocs > 0) {
+    nextAction = {
+      eyebrow: "What to study next",
+      title: "Test yourself on your study materials",
+      description:
+        "Take a short quiz to check your understanding and uncover any weak concepts.",
+      href: "/assessments",
+      cta: "Take a quiz",
+    };
+  }
 
   return (
     <AppShell user={{ name: session.name, email: session.email }}>
       <div className="space-y-8">
-        {/* Stitch Header Row */}
-        <section className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-1.5">
-            <h1 className="text-3xl font-bold tracking-tight text-[#131b2e] md:text-4xl">
+        {/* Greeting */}
+        <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
               Welcome back, {session.name}
             </h1>
-            <p className="flex flex-wrap items-center gap-1.5 text-sm text-[#464555]">
-              {LOOP_STEPS.map((step) => (
-                <span key={step} className="inline-flex items-center gap-1.5">
-                  <span>{step}</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#777587]" />
-                </span>
-              ))}
-              <span className="font-semibold text-[#3525cd]">Retest</span>
+            <p className="mt-1 text-base text-muted-foreground">
+              Pick up where you left off or check your recent mastery.
             </p>
           </div>
 
           {avgScore !== null && (
-            <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-[#006c49]/20 bg-[#6cf8bb]/40 px-4 py-2 text-[#005236] shadow-xs">
-              <span className="h-2 w-2 rounded-full bg-[#006c49]" />
-              <span className="text-sm font-semibold tabular-nums">
-                Avg Assessment Score: {avgScore}%
-              </span>
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-success-border bg-success-soft px-3.5 py-1.5 text-sm font-bold text-success-text-soft tabular-nums">
+              <TrendingUp className="h-4 w-4" />
+              <span>Average mastery: {avgScore}%</span>
             </div>
           )}
         </section>
 
-        {/* Stitch 4 KPI Stat Cards */}
+        {/* 1. Lead with "What to study next" (Single Primary CTA on view) */}
         <section
-          aria-label="Key Performance Indicators"
-          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+          aria-label="Recommended next step"
+          className="rounded-2xl border border-border bg-card p-6 sm:p-8"
         >
-          <div className="flex items-start justify-between rounded-xl border border-[#c7c4d8]/70 bg-white p-6 shadow-xs transition-all hover:shadow-md">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#464555]">
-                Study Documents
-              </p>
-              <p className="text-3xl font-bold text-[#131b2e] tabular-nums">
-                {docCount?.count ?? 0}
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="reading-width space-y-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-accent px-3 py-1 text-xs font-bold uppercase tracking-wider text-accent-foreground">
+                <CalendarClock className="h-3.5 w-3.5" />
+                {nextAction.eyebrow}
+              </span>
+              <h2 className="font-heading text-2xl font-extrabold text-foreground">
+                {nextAction.title}
+              </h2>
+              <p className="text-base text-muted-foreground">
+                {nextAction.description}
               </p>
             </div>
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#e2dfff]/60 text-[#3525cd]">
-              <FileText className="h-5 w-5" />
-            </div>
-          </div>
 
-          <div className="flex items-start justify-between rounded-xl border border-[#c7c4d8]/70 bg-white p-6 shadow-xs transition-all hover:shadow-md">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#464555]">
-                Flashcards
-              </p>
-              <div className="flex items-baseline gap-2.5">
-                <p className="text-3xl font-bold text-[#131b2e] tabular-nums">
-                  {cardCount?.count ?? 0}
-                </p>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#ffddb8]/70 px-2.5 py-0.5 text-xs font-semibold text-[#653e00]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#684000]" />
-                  {dueNumber} due
-                </span>
-              </div>
-            </div>
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#e2dfff]/60 text-[#3525cd]">
-              <Layers className="h-5 w-5" />
-            </div>
-          </div>
-
-          <div className="flex items-start justify-between rounded-xl border border-[#c7c4d8]/70 bg-white p-6 shadow-xs transition-all hover:shadow-md">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#464555]">
-                Completed Quizzes
-              </p>
-              <p className="text-3xl font-bold text-[#131b2e] tabular-nums">
-                {recentAttempts.length}
-              </p>
-            </div>
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#6cf8bb]/50 text-[#006c49]">
-              <CheckCircle2 className="h-5 w-5" />
-            </div>
-          </div>
-
-          <div className="flex items-start justify-between rounded-xl border border-[#c7c4d8]/70 bg-white p-6 shadow-xs transition-all hover:shadow-md">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#464555]">
-                Average Score
-              </p>
-              <p className="text-3xl font-bold text-[#131b2e] tabular-nums">
-                {avgScore !== null ? `${avgScore}%` : "—"}
-              </p>
-            </div>
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#6cf8bb]/50 text-[#006c49]">
-              <TrendingUp className="h-5 w-5" />
-            </div>
+            <Link href={nextAction.href} className="shrink-0">
+              <Button size="lg" className="w-full sm:w-auto">
+                <span>{nextAction.cta}</span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
           </div>
         </section>
 
-        {/* Stitch 2-Column Analytics Row (7 / 5 split) */}
+        {/* 2. Due Revisions & Quick Study Stats */}
+        <section
+          aria-label="Due revisions and study totals"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+        >
+          <Link
+            href="/revision"
+            className="flex items-center justify-between rounded-2xl border border-border bg-card p-5 transition-colors hover:border-outline-strong"
+          >
+            <div className="space-y-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Due Revisions
+              </p>
+              <p className="font-heading text-3xl font-extrabold tabular-nums text-foreground">
+                {dueNumber}
+              </p>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                  dueNumber > 0
+                    ? "bg-warning-soft text-warning-text-soft"
+                    : "bg-success-soft text-success-text-soft"
+                }`}
+              >
+                {dueNumber > 0 ? (
+                  <>
+                    <Clock className="h-3.5 w-3.5" />
+                    Ready to review
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    All caught up
+                  </>
+                )}
+              </span>
+            </div>
+            <Layers className="h-6 w-6 text-primary" />
+          </Link>
+
+          <Link
+            href="/documents"
+            className="flex items-center justify-between rounded-2xl border border-border bg-card p-5 transition-colors hover:border-outline-strong"
+          >
+            <div className="space-y-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Study Documents
+              </p>
+              <p className="font-heading text-3xl font-extrabold tabular-nums text-foreground">
+                {totalDocs}
+              </p>
+              <p className="text-xs font-semibold text-muted-foreground">
+                {totalCards} flashcards created
+              </p>
+            </div>
+            <FileText className="h-6 w-6 text-primary" />
+          </Link>
+
+          <Link
+            href="/assessments"
+            className="flex items-center justify-between rounded-2xl border border-border bg-card p-5 transition-colors hover:border-outline-strong"
+          >
+            <div className="space-y-1">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Completed Quizzes
+              </p>
+              <p className="font-heading text-3xl font-extrabold tabular-nums text-foreground">
+                {recentAttempts.length}
+              </p>
+              <p className="text-xs font-semibold text-muted-foreground">
+                {avgScore !== null ? `${avgScore}% average` : "No scores yet"}
+              </p>
+            </div>
+            <ClipboardCheck className="h-6 w-6 text-success" />
+          </Link>
+        </section>
+
+        {/* 3. Mastery Progression & Recent Attempts */}
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="flex flex-col justify-between rounded-xl border border-[#c7c4d8]/70 bg-white p-6 shadow-xs lg:col-span-7">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-semibold text-[#131b2e]">
-                  Assessment Score Progression
-                </h2>
-                <p className="mt-0.5 text-xs text-[#464555]">
-                  Quiz performance across your recent attempts
-                </p>
-              </div>
+          <div className="rounded-2xl border border-border bg-card p-6 lg:col-span-7">
+            <div className="mb-4">
+              <h2 className="font-heading text-lg font-extrabold text-foreground">
+                Mastery Progression
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Scores across your completed quiz attempts
+              </p>
             </div>
             <ScoreProgressChart data={chartData} />
           </div>
 
-          <div className="flex flex-col rounded-xl border border-[#c7c4d8]/70 bg-white p-6 shadow-xs lg:col-span-5">
+          <div className="flex flex-col rounded-2xl border border-border bg-card p-6 lg:col-span-5">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-[#131b2e]">
+              <h2 className="font-heading text-lg font-extrabold text-foreground">
                 Recent Quiz Attempts
               </h2>
               <Link
                 href="/assessments"
-                className="text-sm font-semibold text-[#3525cd] hover:underline"
+                className="text-sm font-bold text-primary hover:underline"
               >
                 View all
               </Link>
             </div>
 
             {recentAttempts.length === 0 ? (
-              <div className="flex flex-1 items-center justify-center py-10 text-xs text-[#464555]">
-                No completed attempts yet.
+              <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-secondary/40 px-4 py-8 text-center">
+                <p className="text-sm font-bold text-foreground">
+                  No quiz attempts yet
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Start an assessment to see your results and diagnosis here.
+                </p>
               </div>
             ) : (
-              <div className="flex-1 divide-y divide-[#e2e8f0]">
+              <div className="flex-1 divide-y divide-border">
                 {recentAttempts.slice(0, 4).map((att) => {
                   const pct = Math.round(att.score ?? 0);
-                  const isGood = pct >= 80;
+                  const isStrong = pct >= 80;
                   return (
                     <Link
                       key={att.id}
                       href={`/attempts/${att.id}`}
-                      className="-mx-2 flex items-center justify-between gap-4 rounded-lg px-2 py-3.5 transition-colors hover:bg-[#f2f3ff]/60"
+                      className="-mx-2 flex min-h-[52px] items-center justify-between gap-4 rounded-xl px-2 py-3 transition-colors hover:bg-secondary/60"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[#131b2e]">
+                        <p className="truncate text-sm font-bold text-foreground">
                           {att.assessmentTitle}
                         </p>
-                        <p className="mt-0.5 text-xs text-[#464555]">
-                          {att.correctCount ?? 0}/{att.totalQuestions} correct
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                          {att.correctCount ?? 0} of {att.totalQuestions} correct
                         </p>
                       </div>
                       <span
-                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${
-                          isGood
-                            ? "bg-[#6cf8bb]/40 text-[#005236]"
-                            : "bg-[#ffddb8]/70 text-[#653e00]"
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold tabular-nums ${
+                          isStrong
+                            ? "border-success-border bg-success-soft text-success-text-soft"
+                            : "border-warning-border bg-warning-soft text-warning-text-soft"
                         }`}
                       >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isGood ? "bg-[#006c49]" : "bg-[#684000]"
-                          }`}
-                        />
+                        {isStrong ? (
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                        ) : (
+                          <Clock className="h-3.5 w-3.5" />
+                        )}
                         {pct}%
                       </span>
                     </Link>
@@ -355,48 +354,22 @@ async function DashboardContent() {
           </div>
         </section>
 
-        {/* Stitch Quick-Action Learning Modules Grid (3x2) */}
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold text-[#131b2e]">
-            Learning Modules
-          </h2>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {LEARNING_MODULES.map((mod) => {
-              const Icon = mod.icon;
-              return (
-                <Link
-                  key={mod.title}
-                  href={mod.href}
-                  className="group flex flex-col justify-between gap-4 rounded-xl border border-[#c7c4d8]/70 bg-white p-6 shadow-xs transition-all duration-150 hover:border-[#777587] hover:shadow-md"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${mod.iconClass}`}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    {mod.badge ? (
-                      <span className="inline-flex items-center rounded-full bg-[#ffddb8]/70 px-2.5 py-0.5 text-xs font-semibold text-[#653e00]">
-                        {mod.badge}
-                      </span>
-                    ) : (
-                      <ArrowRight className="h-5 w-5 text-[#464555] transition-all group-hover:translate-x-0.5 group-hover:text-[#3525cd]" />
-                    )}
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-[#131b2e]">
-                      {mod.title}
-                    </h3>
-                    <p className="mt-1 text-sm text-[#464555]">
-                      {mod.description}
-                    </p>
-                  </div>
-                  <span className="text-sm font-semibold text-[#3525cd]">
-                    {mod.actionText}
-                  </span>
-                </Link>
-              );
-            })}
+        {/* Compact Workspace Shortcuts (avoids repetitive identical cards) */}
+        <section className="rounded-2xl border border-border bg-secondary/50 p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2.5">
+              <MessageSquare className="h-5 w-5 text-primary" />
+              <p className="text-sm font-bold text-foreground">
+                Have a question about your uploaded notes?
+              </p>
+            </div>
+            <Link
+              href="/tutor"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-primary hover:underline"
+            >
+              <span>Open AI Tutor</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </section>
       </div>

@@ -172,26 +172,28 @@ async function AttemptResultContent({
       />
 
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold">Question Breakdown</h2>
+        <h2 className="font-heading text-xl font-extrabold text-foreground">
+          Question Breakdown
+        </h2>
 
         {rows.map((row, idx) => {
           const isCorrect = Boolean(row.isCorrect);
           return (
             <Card key={row.questionId}>
-              <CardContent className="space-y-3 p-5">
+              <CardContent className="space-y-4 p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-muted-foreground">
+                    <span className="text-xs font-bold text-muted-foreground tabular-nums">
                       Q{idx + 1}
                     </span>
                     {isCorrect ? (
-                      <Badge variant="success" className="gap-1">
-                        <CheckCircle2 className="h-3 w-3" />
+                      <Badge variant="success">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
                         Correct
                       </Badge>
                     ) : (
-                      <Badge variant="destructive" className="gap-1">
-                        <XCircle className="h-3 w-3" />
+                      <Badge variant="destructive">
+                        <XCircle className="h-3.5 w-3.5" />
                         Incorrect
                       </Badge>
                     )}
@@ -201,46 +203,48 @@ async function AttemptResultContent({
                     )}
                   </div>
                   {row.timeSpentSeconds !== null && (
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs font-semibold text-muted-foreground tabular-nums">
                       {row.timeSpentSeconds}s spent
                     </span>
                   )}
                 </div>
 
-                <p className="text-sm font-medium leading-relaxed">
+                <p className="reading-width text-base font-bold leading-relaxed text-foreground">
                   {row.questionText}
                 </p>
 
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <div className="rounded-lg border border-border bg-secondary/30 p-3 text-xs">
-                    <span className="font-semibold text-muted-foreground">
-                      Your Answer:{" "}
-                    </span>
-                    <span className="text-foreground">
-                      {row.submittedAnswer || "(Unanswered)"}
-                    </span>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div
+                    className={`rounded-xl border p-3.5 text-sm ${
+                      isCorrect
+                        ? "border-border bg-secondary/50"
+                        : "border-destructive/25 bg-destructive-bg text-destructive-soft-foreground"
+                    }`}
+                  >
+                    <span className="font-bold">Your Answer: </span>
+                    <span>{row.submittedAnswer || "(Unanswered)"}</span>
                   </div>
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 text-xs">
-                    <span className="font-semibold text-emerald-800">
-                      Correct Answer:{" "}
-                    </span>
-                    <span className="text-emerald-950">{row.correctAnswer}</span>
+                  <div className="rounded-xl border border-success-border bg-success-bg p-3.5 text-sm text-success-text-soft">
+                    <span className="font-bold">Correct Idea: </span>
+                    <span>{row.correctAnswer}</span>
                   </div>
                 </div>
 
                 {row.aiFeedback && (
-                  <p className="rounded-lg border border-border bg-accent/40 p-3 text-xs text-foreground">
+                  <p className="reading-width rounded-xl border border-border bg-accent/50 p-3.5 text-sm text-foreground">
                     <strong>Grading Feedback:</strong> {row.aiFeedback}
                   </p>
                 )}
 
-                <div className="text-xs text-muted-foreground">
-                  <strong className="text-foreground">Explanation: </strong>
-                  {row.explanation}
+                <div className="reading-width space-y-1 text-sm text-muted-foreground">
+                  <p>
+                    <strong className="text-foreground">Explanation: </strong>
+                    {row.explanation}
+                  </p>
                   {row.sourceReference && (
-                    <span className="ml-2 text-[11px]">
-                      ({row.sourceReference})
-                    </span>
+                    <p className="text-xs font-semibold text-primary">
+                      Source: {row.sourceReference}
+                    </p>
                   )}
                 </div>
               </CardContent>

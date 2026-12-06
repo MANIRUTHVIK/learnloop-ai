@@ -9,15 +9,16 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
+  LabelList,
 } from "recharts";
 import {
   BrainCircuit,
-  Sparkles,
   Loader2,
   AlertCircle,
   ShieldCheck,
   HelpCircle,
   ListChecks,
+  BookOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -72,12 +73,12 @@ export function AttemptDiagnosisPanel({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to generate diagnosis.");
+        setError(data.error || "Failed to analyze performance.");
         return;
       }
       setAnalysis(data.analysis);
     } catch {
-      setError("Network error while generating diagnosis.");
+      setError("Network error while analyzing performance.");
     } finally {
       setIsLoading(false);
     }
@@ -85,28 +86,28 @@ export function AttemptDiagnosisPanel({
 
   if (!analysis) {
     return (
-      <Card className="mb-6 border-primary/20 bg-accent/20">
+      <Card className="mb-8">
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-lg">
+          <div className="reading-width space-y-1">
+            <CardTitle className="flex items-center gap-2 text-xl">
               <BrainCircuit className="h-5 w-5 text-primary" />
-              AI Performance Diagnosis
+              Performance Diagnosis
             </CardTitle>
-            <CardDescription>
-              Analyze topic-wise accuracy, evidence-backed misconceptions, and
-              targeted revision steps for this attempt.
+            <CardDescription className="text-base">
+              Review topic-wise accuracy, evidence-backed misconceptions, and
+              what to revise next for this attempt.
             </CardDescription>
           </div>
-          <Button onClick={handleGenerate} disabled={isLoading}>
+          <Button size="lg" onClick={handleGenerate} disabled={isLoading}>
             {isLoading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Diagnosing...
+                Analyzing...
               </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4" />
-                Generate Diagnosis
+                <BrainCircuit className="h-4 w-4" />
+                Analyze Performance
               </>
             )}
           </Button>
@@ -127,46 +128,61 @@ export function AttemptDiagnosisPanel({
     <div className="mb-8 space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
+          <CardTitle className="flex items-center gap-2 text-xl">
             <BrainCircuit className="h-5 w-5 text-primary" />
-            AI Performance Diagnosis
+            Performance Diagnosis
           </CardTitle>
-          <CardDescription>{analysis.overallSummary}</CardDescription>
+          <CardDescription className="reading-width text-base text-foreground/90">
+            {analysis.overallSummary}
+          </CardDescription>
         </CardHeader>
 
         {analysis.topicBreakdown.length > 0 && (
-          <CardContent className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <CardContent className="space-y-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               Topic-Wise Accuracy (%)
             </p>
-            <div className="h-64 w-full">
+            <div className="h-68 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={analysis.topicBreakdown}
-                  margin={{ top: 10, right: 16, left: 0, bottom: 20 }}
+                  margin={{ top: 24, right: 16, left: 0, bottom: 20 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                   <XAxis
                     dataKey="topicName"
-                    tick={{ fontSize: 12, fill: "#64748b" }}
+                    tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
                   />
                   <YAxis
                     domain={[0, 100]}
-                    tick={{ fontSize: 12, fill: "#64748b" }}
+                    tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
                   />
                   <Tooltip
                     formatter={(value) => [`${value}%`, "Accuracy"]}
                     contentStyle={{
-                      borderRadius: "8px",
-                      border: "1px solid #e2e8f0",
-                      fontSize: "12px",
+                      borderRadius: "12px",
+                      border: "1px solid var(--border)",
+                      backgroundColor: "var(--card)",
+                      color: "var(--foreground)",
+                      fontSize: "13px",
                     }}
                   />
                   <Bar
                     dataKey="accuracy"
-                    fill="#4338ca"
-                    radius={[6, 6, 0, 0]}
-                  />
+                    fill="var(--chart-1)"
+                    radius={[8, 8, 0, 0]}
+                  >
+                    <LabelList
+                      dataKey="accuracy"
+                      position="top"
+                      formatter={(val) => `${val}%`}
+                      style={{
+                        fill: "var(--foreground)",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                      }}
+                    />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -177,41 +193,48 @@ export function AttemptDiagnosisPanel({
       {analysis.evidenceBasedWeaknesses.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">
+            <CardTitle className="text-xl">
               Identified Weaknesses &amp; Misconceptions
             </CardTitle>
-            <CardDescription>
-              Distinguishes misconceptions backed by your answer evidence from
-              unanswered/insufficient-evidence gaps.
+            <CardDescription className="reading-width text-base">
+              Separates misconceptions supported by your submitted answers from
+              unanswered or low-evidence gaps.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-4">
             {analysis.evidenceBasedWeaknesses.map((w, idx) => (
               <div
                 key={idx}
-                className="rounded-lg border border-border bg-secondary/20 p-4 space-y-2"
+                className="space-y-3 rounded-2xl border border-border bg-secondary/40 p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="text-sm font-semibold">{w.concept}</h4>
+                  <h4 className="font-heading text-lg font-extrabold text-foreground">
+                    {w.concept}
+                  </h4>
                   {w.isEvidenceBacked ? (
-                    <Badge variant="success" className="gap-1">
-                      <ShieldCheck className="h-3 w-3" />
+                    <Badge variant="success">
+                      <ShieldCheck className="h-3.5 w-3.5" />
                       Evidence-Backed
                     </Badge>
                   ) : (
-                    <Badge variant="warning" className="gap-1">
-                      <HelpCircle className="h-3 w-3" />
+                    <Badge variant="warning">
+                      <HelpCircle className="h-3.5 w-3.5" />
                       Insufficient Evidence
                     </Badge>
                   )}
                 </div>
-                <p className="text-xs leading-relaxed text-foreground">
+                <p className="reading-width text-base leading-relaxed text-foreground">
                   {w.misconceptionExplanation}
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  <strong className="text-foreground">Suggested Revision: </strong>
-                  {w.suggestedRevision}
-                </p>
+                <div className="flex items-start gap-2 rounded-xl border border-border bg-card p-3.5 text-sm text-muted-foreground">
+                  <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <div>
+                    <strong className="text-foreground">
+                      Suggested Revision:{" "}
+                    </strong>
+                    {w.suggestedRevision}
+                  </div>
+                </div>
               </div>
             ))}
           </CardContent>
@@ -221,13 +244,13 @@ export function AttemptDiagnosisPanel({
       {analysis.recommendedActions.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <ListChecks className="h-4 w-4 text-primary" />
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <ListChecks className="h-5 w-5 text-primary" />
               Recommended Next Steps
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="list-disc space-y-1.5 pl-5 text-sm text-foreground">
+            <ul className="reading-width list-disc space-y-2 pl-5 text-base text-foreground">
               {analysis.recommendedActions.map((action, idx) => (
                 <li key={idx}>{action}</li>
               ))}

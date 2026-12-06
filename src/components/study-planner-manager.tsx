@@ -3,12 +3,13 @@
 import { useState } from "react";
 import {
   CalendarClock,
-  Sparkles,
   Trash2,
   Loader2,
   AlertCircle,
   CheckCircle2,
   Clock,
+  Plus,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,6 +40,35 @@ export interface StudyPlanRecord {
   targetExamDate: string | null;
   items: StudyPlanItem[];
   createdAt: string;
+}
+
+function PriorityBadge({
+  priority,
+}: {
+  priority: StudyPlanItem["priority"];
+}) {
+  if (priority === "high") {
+    return (
+      <Badge variant="destructive">
+        <AlertCircle className="h-3.5 w-3.5" />
+        high priority
+      </Badge>
+    );
+  }
+  if (priority === "medium") {
+    return (
+      <Badge variant="warning">
+        <Clock className="h-3.5 w-3.5" />
+        medium priority
+      </Badge>
+    );
+  }
+  return (
+    <Badge variant="secondary">
+      <CheckCircle2 className="h-3.5 w-3.5" />
+      low priority
+    </Badge>
+  );
 }
 
 export function StudyPlannerManager({
@@ -81,14 +111,14 @@ export function StudyPlannerManager({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to generate study plan.");
+        setError(data.error || "Failed to create study plan.");
         return;
       }
-      setSuccess(`Generated "${data.studyPlan.title}".`);
+      setSuccess(`Created "${data.studyPlan.title}".`);
       setTitle("");
       await refreshPlans();
     } catch {
-      setError("Network error while generating study plan.");
+      setError("Network error while creating study plan.");
     } finally {
       setIsGenerating(false);
     }
@@ -125,17 +155,14 @@ export function StudyPlannerManager({
     <div className="space-y-8">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Sparkles className="h-5 w-5 text-primary" />
-            Generate Personalized Study Plan
-          </CardTitle>
+          <CardTitle className="text-xl">Create Study Plan</CardTitle>
           <CardDescription>
-            Adapts to your recent quiz diagnoses, weak topics, pending
-            flashcards, and available study time.
+            Build a prioritized revision schedule based on your weak topics, due
+            flashcards, and daily available study time.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleGenerate} className="space-y-4">
+          <form onSubmit={handleGenerate} className="space-y-5">
             {error && (
               <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
@@ -143,15 +170,17 @@ export function StudyPlannerManager({
               </Alert>
             )}
             {success && (
-              <Alert className="border-emerald-200 bg-emerald-50 text-emerald-800">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <Alert className="border-success-border bg-success-bg text-success-text-soft">
+                <CheckCircle2 className="h-4 w-4 text-success" />
                 <div>{success}</div>
               </Alert>
             )}
 
             <div className="grid gap-4 sm:grid-cols-3">
-              <div className="space-y-2">
-                <Label htmlFor="planTitle">Plan Title (Optional)</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="planTitle" className="font-bold">
+                  Plan Title (Optional)
+                </Label>
                 <Input
                   id="planTitle"
                   placeholder="e.g., Week 1 DBMS Revision"
@@ -159,8 +188,10 @@ export function StudyPlannerManager({
                   onChange={(e) => setTitle(e.target.value)}
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="dailyMinutes">Daily Study Time (Minutes)</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="dailyMinutes" className="font-bold">
+                  Daily Study Time (Minutes)
+                </Label>
                 <Input
                   id="dailyMinutes"
                   type="number"
@@ -170,8 +201,10 @@ export function StudyPlannerManager({
                   onChange={(e) => setDailyMinutes(Number(e.target.value))}
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="examDate">Target Exam Date (Optional)</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="examDate" className="font-bold">
+                  Target Exam Date (Optional)
+                </Label>
                 <Input
                   id="examDate"
                   type="date"
@@ -182,16 +215,16 @@ export function StudyPlannerManager({
             </div>
 
             <div className="flex justify-end">
-              <Button type="submit" disabled={isGenerating}>
+              <Button type="submit" size="lg" disabled={isGenerating}>
                 {isGenerating ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Generating Plan...
+                    Creating Plan...
                   </>
                 ) : (
                   <>
-                    <Sparkles className="h-4 w-4" />
-                    Generate Study Plan
+                    <Plus className="h-4 w-4" />
+                    Create Study Plan
                   </>
                 )}
               </Button>
@@ -201,17 +234,19 @@ export function StudyPlannerManager({
       </Card>
 
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold tracking-tight">
+        <h2 className="font-heading text-xl font-extrabold tracking-tight text-foreground">
           Your Study Plans ({plans.length})
         </h2>
 
         {plans.length === 0 ? (
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-              <CalendarClock className="mb-3 h-10 w-10 text-muted-foreground/50" />
-              <p className="text-sm font-medium">No study plans yet</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Generate your first adaptive study plan above.
+              <CalendarClock className="mb-3 h-10 w-10 text-subtle-text" />
+              <p className="text-base font-bold text-foreground">
+                No study plans yet
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Create your first personalized study plan above.
               </p>
             </CardContent>
           </Card>
@@ -225,78 +260,88 @@ export function StudyPlannerManager({
 
               return (
                 <Card key={plan.id}>
-                  <CardHeader className="flex flex-row items-start justify-between gap-4">
-                    <div>
-                      <CardTitle className="text-lg">{plan.title}</CardTitle>
-                      <CardDescription className="mt-1 flex flex-wrap items-center gap-3">
-                        <span>
-                          Progress: {completedCount}/{plan.items.length} (
-                          {progressPct}%)
-                        </span>
-                        {plan.dailyMinutesAvailable && (
-                          <span>{plan.dailyMinutesAvailable} min/day</span>
-                        )}
-                      </CardDescription>
+                  <CardHeader className="space-y-4">
+                    <div className="flex flex-row items-start justify-between gap-4">
+                      <div>
+                        <CardTitle className="text-xl">{plan.title}</CardTitle>
+                        <CardDescription className="mt-1 flex flex-wrap items-center gap-3 tabular-nums">
+                          <span>
+                            {completedCount} of {plan.items.length} tasks done (
+                            {progressPct}%)
+                          </span>
+                          {plan.dailyMinutesAvailable && (
+                            <span>{plan.dailyMinutesAvailable} min/day</span>
+                          )}
+                        </CardDescription>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDelete(plan.id)}
+                        aria-label={`Delete ${plan.title}`}
+                        className="text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDelete(plan.id)}
-                      aria-label={`Delete ${plan.title}`}
-                      className="text-muted-foreground hover:text-destructive"
+
+                    <div
+                      role="progressbar"
+                      aria-valuenow={progressPct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
                     >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                      <div
+                        className="h-full rounded-full bg-success transition-all duration-300"
+                        style={{ width: `${progressPct}%` }}
+                      />
+                    </div>
                   </CardHeader>
-                  <CardContent className="space-y-2.5">
+                  <CardContent className="space-y-3">
                     {plan.items.map((item) => (
-                      <label
+                      <button
                         key={item.id}
-                        className={`flex cursor-pointer items-start justify-between gap-3 rounded-lg border p-3.5 transition-colors ${
+                        type="button"
+                        role="checkbox"
+                        aria-checked={item.completed}
+                        onClick={() =>
+                          void toggleItem(plan.id, item.id, !item.completed)
+                        }
+                        className={`flex min-h-[56px] w-full cursor-pointer items-start gap-3.5 rounded-2xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                           item.completed
-                            ? "border-emerald-200 bg-emerald-50/40"
-                            : "border-border bg-card hover:bg-secondary/30"
+                            ? "border-success-border bg-success-bg/60"
+                            : "border-border bg-card hover:bg-secondary/50"
                         }`}
                       >
-                        <div className="flex items-start gap-3">
-                          <input
-                            type="checkbox"
-                            checked={item.completed}
-                            onChange={(e) =>
-                              toggleItem(plan.id, item.id, e.target.checked)
-                            }
-                            className="mt-1 h-4 w-4 accent-primary"
-                          />
-                          <div>
-                            <p
-                              className={`text-sm font-medium ${
-                                item.completed
-                                  ? "line-through text-muted-foreground"
-                                  : "text-foreground"
-                              }`}
-                            >
-                              {item.topicName}: {item.activity}
-                            </p>
-                            <div className="mt-1.5 flex items-center gap-2">
-                              <Badge
-                                variant={
-                                  item.priority === "high"
-                                    ? "destructive"
-                                    : item.priority === "medium"
-                                      ? "warning"
-                                      : "secondary"
-                                }
-                              >
-                                {item.priority} priority
-                              </Badge>
-                              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                                <Clock className="h-3 w-3" />
-                                {item.estimatedMinutes} min
-                              </span>
-                            </div>
+                        <span
+                          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                            item.completed
+                              ? "border-success bg-success text-success-foreground"
+                              : "border-outline-strong bg-card"
+                          }`}
+                        >
+                          {item.completed && <Check className="h-4 w-4" />}
+                        </span>
+                        <div className="flex-1 space-y-2">
+                          <p
+                            className={`text-base font-bold ${
+                              item.completed
+                                ? "line-through text-muted-foreground"
+                                : "text-foreground"
+                            }`}
+                          >
+                            {item.topicName}: {item.activity}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <PriorityBadge priority={item.priority} />
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground tabular-nums">
+                              <Clock className="h-3.5 w-3.5" />
+                              {item.estimatedMinutes} min
+                            </span>
                           </div>
                         </div>
-                      </label>
+                      </button>
                     ))}
                   </CardContent>
                 </Card>

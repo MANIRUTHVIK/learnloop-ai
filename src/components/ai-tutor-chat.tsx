@@ -9,7 +9,6 @@ import {
   BookOpen,
   Loader2,
   AlertCircle,
-  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,7 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Select } from "@/components/ui/select";
 import { Alert } from "@/components/ui/alert";
 
 interface SourceRef {
@@ -137,62 +136,71 @@ export function AiTutorChat({
   }
 
   return (
-    <Card className="flex h-[calc(100vh-9rem)] min-h-[500px] flex-col lg:h-[calc(100vh-5rem)]">
+    <Card className="flex h-[calc(100vh-11rem)] min-h-[520px] flex-col">
       <CardHeader className="border-b border-border py-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2 text-lg">
+            <CardTitle className="flex items-center gap-2 text-xl">
               <Bot className="h-5 w-5 text-primary" />
               AI Tutor
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-sm">
               Answers are grounded in your uploaded study materials with source
               citations.
             </CardDescription>
           </div>
 
-          <select
-            aria-label="Filter tutor by document"
-            value={selectedDocId}
-            onChange={(e) => setSelectedDocId(e.target.value)}
-            className="h-9 rounded-md border border-input bg-card px-3 text-sm"
-          >
-            <option value="">All Study Materials</option>
-            {documents.map((doc) => (
-              <option key={doc.id} value={doc.id}>
-                {doc.title}
-              </option>
-            ))}
-          </select>
+          <div className="w-full sm:w-64">
+            <Select
+              aria-label="Filter tutor by document"
+              value={selectedDocId}
+              onChange={(e) => setSelectedDocId(e.target.value)}
+            >
+              <option value="">All Study Materials</option>
+              {documents.map((doc) => (
+                <option key={doc.id} value={doc.id}>
+                  {doc.title}
+                </option>
+              ))}
+            </Select>
+          </div>
         </div>
       </CardHeader>
 
-      <CardContent className="flex-1 overflow-y-auto p-5 space-y-4">
+      <CardContent className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
         {documents.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center">
-            <BookOpen className="mb-3 h-10 w-10 text-muted-foreground/50" />
-            <p className="text-sm font-medium">No processed documents yet</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Upload a study document first so the AI Tutor has material to
-              reference.
+            <BookOpen className="mb-3 h-10 w-10 text-subtle-text" />
+            <p className="text-base font-bold text-foreground">
+              No processed documents yet
             </p>
+            <p className="mt-1 max-w-md text-sm text-muted-foreground">
+              Upload study notes first so the AI Tutor can answer questions with
+              citations.
+            </p>
+            <Link
+              href="/documents"
+              className="mt-3 text-sm font-bold text-primary hover:underline"
+            >
+              Upload study notes →
+            </Link>
           </div>
         ) : messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center">
-            <Sparkles className="mb-3 h-9 w-9 text-primary/70" />
-            <p className="text-sm font-medium">
-              Ask anything about your study materials
+            <BookOpen className="mb-3 h-10 w-10 text-primary" />
+            <p className="font-heading text-lg font-extrabold text-foreground">
+              Ask a question about your study materials
             </p>
-            <p className="mt-1 max-w-md text-xs text-muted-foreground">
-              Try one of these prompts or type your own question below:
+            <p className="mt-1 max-w-md text-sm text-muted-foreground">
+              Try a starter question below or type your own.
             </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <div className="mt-5 flex flex-wrap justify-center gap-2.5">
               {STARTER_PROMPTS.map((prompt) => (
                 <button
                   key={prompt}
                   type="button"
                   onClick={() => void sendMessage(prompt)}
-                  className="cursor-pointer rounded-full border border-border bg-secondary/50 px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                  className="min-h-[44px] cursor-pointer rounded-xl border border-outline bg-secondary px-4 py-2 text-sm font-bold text-foreground transition-colors hover:border-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {prompt}
                 </button>
@@ -208,48 +216,52 @@ export function AiTutorChat({
               }`}
             >
               {msg.role === "assistant" && (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-accent text-accent-foreground">
                   <Bot className="h-4 w-4" />
                 </div>
               )}
 
               <div
-                className={`max-w-[80%] rounded-xl px-4 py-3 text-sm leading-relaxed ${
+                className={`max-w-[85%] rounded-2xl px-4 py-3.5 text-base leading-relaxed sm:max-w-[78%] ${
                   msg.role === "user"
                     ? "bg-primary text-primary-foreground"
-                    : "border border-border bg-secondary/30 text-foreground"
+                    : "border border-border bg-secondary/50 text-foreground"
                 }`}
               >
-                <div className="whitespace-pre-wrap">
+                <div className="reading-width whitespace-pre-wrap">
                   {msg.content || (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      Searching notes &amp; thinking...
+                    <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Searching your notes...
                     </span>
                   )}
                 </div>
 
                 {msg.sources && msg.sources.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-1.5 border-t border-border/60 pt-2.5">
-                    {msg.sources.map((src) => (
-                      <Link
-                        key={`${src.index}-${src.documentId}`}
-                        href={`/documents/${src.documentId}`}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer bg-card text-[11px] hover:bg-accent"
+                  <div className="mt-4 space-y-1.5 border-t border-border pt-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Sources from your notes
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {msg.sources.map((src) => (
+                        <Link
+                          key={`${src.index}-${src.documentId}`}
+                          href={`/documents/${src.documentId}`}
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-outline bg-card px-2.5 py-1 text-xs font-bold text-foreground transition-colors hover:border-primary hover:bg-accent"
                         >
-                          [{src.index}] {src.documentTitle} · {src.ref}
-                        </Badge>
-                      </Link>
-                    ))}
+                          <BookOpen className="h-3.5 w-3.5 text-primary" />
+                          <span>
+                            [{src.index}] {src.documentTitle} · {src.ref}
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
 
               {msg.role === "user" && (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary text-foreground">
                   <User className="h-4 w-4" />
                 </div>
               )}
@@ -271,7 +283,7 @@ export function AiTutorChat({
             e.preventDefault();
             void sendMessage(input);
           }}
-          className="flex gap-2"
+          className="flex gap-2.5"
         >
           <input
             type="text"
@@ -283,7 +295,7 @@ export function AiTutorChat({
             disabled={documents.length === 0 || isStreaming}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            className="flex-1 rounded-lg border border-input bg-card px-3.5 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+            className="min-h-[44px] flex-1 rounded-xl border border-outline-strong bg-card px-4 py-2 text-base text-foreground placeholder:text-subtle-text focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           />
           <Button
             type="submit"

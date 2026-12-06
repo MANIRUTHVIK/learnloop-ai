@@ -3,11 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BookOpen,
-  Menu,
-  X,
-} from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SignOutButton } from "@/components/sign-out-button";
 import { Button } from "@/components/ui/button";
@@ -35,12 +31,10 @@ export function AppShell({ user, children }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#faf8ff] text-[#131b2e] flex flex-col">
-      {/* Stitch Sticky Top Navigation Bar */}
-      <header className="sticky top-0 z-50 w-full border-b border-[#c7c4d8]/60 bg-white shadow-xs">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-card">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8">
-          {/* Left: Brand Logo + Mobile Hamburger */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex shrink-0 items-center gap-3">
             <Button
               variant="ghost"
               size="icon"
@@ -51,20 +45,17 @@ export function AppShell({ user, children }: AppShellProps) {
               <Menu className="h-5 w-5" />
             </Button>
 
-            <Link href="/dashboard" className="flex items-center gap-2.5 shrink-0">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#4f46e5] text-white shadow-xs">
-                <BookOpen className="h-5 w-5" />
-              </div>
-              <span className="text-lg font-semibold tracking-tight text-[#131b2e]">
-                LearnLoop AI
+            <Link href="/dashboard" className="flex shrink-0 items-center">
+              <span className="font-heading text-xl font-extrabold tracking-tight text-foreground">
+                LearnLoop{" "}
+                <span className="text-primary">AI</span>
               </span>
             </Link>
           </div>
 
-          {/* Center: 7 Horizontal Navigation Tabs (Desktop) */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden h-full items-center gap-5 lg:flex"
+            className="hidden h-full items-center gap-4 lg:flex"
           >
             {NAV_ITEMS.map((item) => {
               const active =
@@ -74,10 +65,10 @@ export function AppShell({ user, children }: AppShellProps) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex h-full items-center px-2 text-sm font-semibold transition-colors duration-150",
+                    "flex h-full items-center px-2.5 text-sm font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
-                      ? "border-b-2 border-[#3525cd] text-[#3525cd]"
-                      : "rounded-lg text-[#464555] hover:bg-[#f2f3ff] hover:text-[#131b2e]"
+                      ? "border-b-[3px] border-primary text-primary"
+                      : "rounded-xl text-muted-foreground hover:bg-secondary hover:text-foreground"
                   )}
                 >
                   {item.label}
@@ -86,35 +77,33 @@ export function AppShell({ user, children }: AppShellProps) {
             })}
           </nav>
 
-          {/* Right: User Profile & Sign out */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <div className="hidden sm:flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#c7c4d8] bg-[#eaedff] text-xs font-bold text-[#3525cd]">
+          <div className="flex shrink-0 items-center gap-3">
+            <div className="hidden items-center gap-2 sm:flex">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-accent text-xs font-extrabold text-accent-foreground">
                 {user.name.charAt(0).toUpperCase()}
               </div>
-              <span className="text-sm font-semibold text-[#131b2e]">
+              <span className="text-sm font-bold text-foreground">
                 {user.name}
               </span>
             </div>
 
-            <div className="hidden h-4 w-px bg-[#c7c4d8] sm:block" />
+            <div className="hidden h-5 w-px bg-border sm:block" />
             <SignOutButton />
           </div>
         </div>
       </header>
 
-      {/* Mobile Slide-Over Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#131b2e]/30 backdrop-blur-xs"
+            className="fixed inset-0 bg-foreground/30"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col justify-between bg-white shadow-xl">
+          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col justify-between border-r border-border bg-card">
             <div>
-              <div className="flex h-16 items-center justify-between border-b border-[#e2e8f0] px-5">
-                <span className="text-base font-bold text-[#131b2e]">
-                  LearnLoop AI
+              <div className="flex h-16 items-center justify-between border-b border-border px-5">
+                <span className="font-heading text-lg font-extrabold text-foreground">
+                  LearnLoop <span className="text-primary">AI</span>
                 </span>
                 <Button
                   variant="ghost"
@@ -136,10 +125,10 @@ export function AppShell({ user, children }: AppShellProps) {
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
                       className={cn(
-                        "block rounded-lg px-3.5 py-2.5 text-sm font-semibold transition-colors",
+                        "flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-sm font-bold transition-colors",
                         active
-                          ? "bg-[#eaedff] text-[#3525cd]"
-                          : "text-[#464555] hover:bg-[#f2f3ff] hover:text-[#131b2e]"
+                          ? "bg-accent text-accent-foreground"
+                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
                       )}
                     >
                       {item.label}
@@ -148,21 +137,16 @@ export function AppShell({ user, children }: AppShellProps) {
                 })}
               </nav>
             </div>
-            <div className="border-t border-[#e2e8f0] p-4">
-              <p className="text-sm font-semibold text-[#131b2e]">
-                {user.name}
-              </p>
-              <p className="text-xs text-[#464555]">{user.email}</p>
+            <div className="border-t border-border p-4">
+              <p className="text-sm font-bold text-foreground">{user.name}</p>
+              <p className="text-xs text-muted-foreground">{user.email}</p>
             </div>
           </aside>
         </div>
       )}
 
-      {/* Main Content Container */}
-      <div className="flex-1 w-full mx-auto max-w-7xl">
-        <main className="w-full px-4 sm:px-8 py-8">
-          {children}
-        </main>
+      <div className="mx-auto w-full max-w-7xl flex-1">
+        <main className="w-full px-4 py-8 sm:px-8">{children}</main>
       </div>
     </div>
   );

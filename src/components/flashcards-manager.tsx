@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
-  Sparkles,
   RotateCw,
   Pencil,
   Trash2,
@@ -12,6 +12,8 @@ import {
   AlertCircle,
   CheckCircle2,
   Layers,
+  Plus,
+  BookOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +25,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
 
@@ -118,14 +121,14 @@ export function FlashcardsManager({
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Failed to generate flashcards.");
+        setError(data.error || "Failed to create flashcards.");
         return;
       }
 
-      setSuccess(`Generated ${data.count} flashcards.`);
+      setSuccess(`Created ${data.count} flashcards.`);
       await refreshCards();
     } catch {
-      setError("Network error while generating flashcards.");
+      setError("Network error while creating flashcards.");
     } finally {
       setIsGenerating(false);
     }
@@ -179,23 +182,30 @@ export function FlashcardsManager({
     <div className="space-y-8">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Sparkles className="h-5 w-5 text-primary" />
-            Generate Smart Flashcards
-          </CardTitle>
+          <CardTitle className="text-xl">Create Flashcards</CardTitle>
           <CardDescription>
-            Create source-grounded flashcards from your processed study
-            materials. All generated cards are editable and automatically
-            scheduled for spaced repetition.
+            Build editable flashcards grounded in your uploaded study notes. New
+            cards are automatically added to your revision schedule.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {documents.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Upload and process a document first to generate flashcards.
-            </p>
+            <div className="rounded-xl border border-dashed border-border bg-secondary/40 p-6 text-center">
+              <p className="text-base font-bold text-foreground">
+                No processed documents available
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Upload study notes first to create flashcards from them.
+              </p>
+              <Link
+                href="/documents"
+                className="mt-3 inline-block text-sm font-bold text-primary hover:underline"
+              >
+                Upload study notes →
+              </Link>
+            </div>
           ) : (
-            <form onSubmit={handleGenerate} className="space-y-4">
+            <form onSubmit={handleGenerate} className="space-y-5">
               {error && (
                 <Alert variant="destructive">
                   <AlertCircle className="h-4 w-4" />
@@ -203,39 +213,41 @@ export function FlashcardsManager({
                 </Alert>
               )}
               {success && (
-                <Alert className="border-emerald-200 bg-emerald-50 text-emerald-800">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <Alert className="border-success-border bg-success-bg text-success-text-soft">
+                  <CheckCircle2 className="h-4 w-4 text-success" />
                   <div>{success}</div>
                 </Alert>
               )}
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="space-y-2">
-                  <Label htmlFor="docSelect">Document</Label>
-                  <select
+                <div className="space-y-1.5">
+                  <Label htmlFor="docSelect" className="font-bold">
+                    Document
+                  </Label>
+                  <Select
                     id="docSelect"
                     value={selectedDocId}
                     onChange={(e) => {
                       setSelectedDocId(e.target.value);
                       setSelectedTopicId("");
                     }}
-                    className="flex h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
                   >
                     {documents.map((doc) => (
                       <option key={doc.id} value={doc.id}>
                         {doc.title}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="topicSelect">Topic (Optional)</Label>
-                  <select
+                <div className="space-y-1.5">
+                  <Label htmlFor="topicSelect" className="font-bold">
+                    Topic (Optional)
+                  </Label>
+                  <Select
                     id="topicSelect"
                     value={selectedTopicId}
                     onChange={(e) => setSelectedTopicId(e.target.value)}
-                    className="flex h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
                   >
                     <option value="">All Topics</option>
                     {activeDoc?.topics.map((t) => (
@@ -243,12 +255,14 @@ export function FlashcardsManager({
                         {t.name}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="difficultySelect">Difficulty</Label>
-                  <select
+                <div className="space-y-1.5">
+                  <Label htmlFor="difficultySelect" className="font-bold">
+                    Difficulty
+                  </Label>
+                  <Select
                     id="difficultySelect"
                     value={difficulty}
                     onChange={(e) =>
@@ -256,42 +270,42 @@ export function FlashcardsManager({
                         e.target.value as "mixed" | "easy" | "medium" | "hard"
                       )
                     }
-                    className="flex h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
                   >
                     <option value="mixed">Mixed</option>
                     <option value="easy">Easy</option>
                     <option value="medium">Medium</option>
                     <option value="hard">Hard</option>
-                  </select>
+                  </Select>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="countSelect">Number of Cards</Label>
-                  <select
+                <div className="space-y-1.5">
+                  <Label htmlFor="countSelect" className="font-bold">
+                    Number of Cards
+                  </Label>
+                  <Select
                     id="countSelect"
                     value={count}
                     onChange={(e) => setCount(Number(e.target.value))}
-                    className="flex h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
                   >
                     <option value={4}>4 cards</option>
                     <option value={8}>8 cards</option>
                     <option value={12}>12 cards</option>
                     <option value={16}>16 cards</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
 
               <div className="flex justify-end">
-                <Button type="submit" disabled={isGenerating}>
+                <Button type="submit" size="lg" disabled={isGenerating}>
                   {isGenerating ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Generating...
+                      Creating Flashcards...
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4" />
-                      Generate Flashcards
+                      <Plus className="h-4 w-4" />
+                      Create Flashcards
                     </>
                   )}
                 </Button>
@@ -303,48 +317,51 @@ export function FlashcardsManager({
 
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight">
+          <h2 className="font-heading text-xl font-extrabold tracking-tight text-foreground">
             Flashcard Deck ({visibleCards.length})
           </h2>
           {documents.length > 0 && (
-            <select
-              aria-label="Filter flashcards by document"
-              value={filterDocId}
-              onChange={(e) => setFilterDocId(e.target.value)}
-              className="h-9 rounded-md border border-input bg-card px-3 text-sm"
-            >
-              <option value="all">All Documents</option>
-              {documents.map((doc) => (
-                <option key={doc.id} value={doc.id}>
-                  {doc.title}
-                </option>
-              ))}
-            </select>
+            <div className="w-full sm:w-64">
+              <Select
+                aria-label="Filter flashcards by document"
+                value={filterDocId}
+                onChange={(e) => setFilterDocId(e.target.value)}
+              >
+                <option value="all">All Documents</option>
+                {documents.map((doc) => (
+                  <option key={doc.id} value={doc.id}>
+                    {doc.title}
+                  </option>
+                ))}
+              </Select>
+            </div>
           )}
         </div>
 
         {visibleCards.length === 0 ? (
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-              <Layers className="mb-3 h-10 w-10 text-muted-foreground/50" />
-              <p className="text-sm font-medium">No flashcards yet</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Generate flashcards from a processed document above.
+              <Layers className="mb-3 h-10 w-10 text-subtle-text" />
+              <p className="text-base font-bold text-foreground">
+                No flashcards yet
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Create flashcards from a processed document above.
               </p>
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             {visibleCards.map((card) => {
               const isFlipped = flippedIds.has(card.id);
               const isEditing = editingId === card.id;
 
               if (isEditing) {
                 return (
-                  <Card key={card.id} className="border-primary/40">
-                    <CardContent className="space-y-3 p-5">
-                      <div className="space-y-1">
-                        <Label className="text-xs">Question</Label>
+                  <Card key={card.id} className="border-primary">
+                    <CardContent className="space-y-3 p-6">
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-bold">Question</Label>
                         <Input
                           value={editForm.question}
                           onChange={(e) =>
@@ -355,8 +372,8 @@ export function FlashcardsManager({
                           }
                         />
                       </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs">Answer</Label>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-bold">Answer</Label>
                         <Input
                           value={editForm.answer}
                           onChange={(e) =>
@@ -367,8 +384,8 @@ export function FlashcardsManager({
                           }
                         />
                       </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs">Explanation</Label>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-bold">Explanation</Label>
                         <Input
                           value={editForm.explanation}
                           onChange={(e) =>
@@ -379,28 +396,29 @@ export function FlashcardsManager({
                           }
                         />
                       </div>
-                      <div className="flex items-center justify-between pt-2">
-                        <select
-                          value={editForm.difficulty}
-                          onChange={(e) =>
-                            setEditForm((f) => ({
-                              ...f,
-                              difficulty: e.target.value as
-                                | "easy"
-                                | "medium"
-                                | "hard",
-                            }))
-                          }
-                          className="h-8 rounded-md border border-input bg-card px-2 text-xs"
-                        >
-                          <option value="easy">Easy</option>
-                          <option value="medium">Medium</option>
-                          <option value="hard">Hard</option>
-                        </select>
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <div className="w-32">
+                          <Select
+                            value={editForm.difficulty}
+                            onChange={(e) =>
+                              setEditForm((f) => ({
+                                ...f,
+                                difficulty: e.target.value as
+                                  | "easy"
+                                  | "medium"
+                                  | "hard",
+                              }))
+                            }
+                          >
+                            <option value="easy">Easy</option>
+                            <option value="medium">Medium</option>
+                            <option value="hard">Hard</option>
+                          </Select>
+                        </div>
                         <div className="flex gap-2">
                           <Button
                             size="sm"
-                            variant="ghost"
+                            variant="outline"
                             onClick={() => setEditingId(null)}
                           >
                             <X className="h-3.5 w-3.5" />
@@ -418,13 +436,10 @@ export function FlashcardsManager({
               }
 
               return (
-                <Card
-                  key={card.id}
-                  className="flex flex-col justify-between transition-shadow hover:shadow-sm"
-                >
-                  <CardContent className="space-y-3 p-5">
+                <Card key={card.id} className="flex flex-col justify-between">
+                  <CardContent className="space-y-4 p-6">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Badge variant="outline">{card.difficulty}</Badge>
                         {card.topicName && (
                           <Badge variant="secondary">{card.topicName}</Badge>
@@ -434,20 +449,19 @@ export function FlashcardsManager({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7"
                           onClick={() => startEdit(card)}
                           aria-label="Edit flashcard"
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <Pencil className="h-4 w-4" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                          className="text-muted-foreground hover:text-destructive"
                           onClick={() => handleDelete(card.id)}
                           aria-label="Delete flashcard"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
@@ -455,32 +469,41 @@ export function FlashcardsManager({
                     <button
                       type="button"
                       onClick={() => toggleFlip(card.id)}
-                      className="w-full cursor-pointer rounded-lg border border-border/70 bg-secondary/30 p-4 text-left transition-colors hover:bg-secondary/60"
+                      className={`min-h-[140px] w-full cursor-pointer rounded-2xl border p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        isFlipped
+                          ? "border-primary/30 bg-accent/60"
+                          : "border-border bg-background hover:bg-secondary/60"
+                      }`}
                     >
-                      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        {isFlipped ? "Answer" : "Question — click to flip"}
+                      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        {isFlipped ? "Answer" : "Question"}
                       </p>
-                      <p className="text-sm font-medium leading-relaxed text-foreground">
+                      <p className="reading-width text-base font-bold leading-relaxed text-foreground">
                         {isFlipped ? card.answer : card.question}
                       </p>
                       {isFlipped && card.explanation && (
-                        <p className="mt-2 border-t border-border/60 pt-2 text-xs text-muted-foreground">
+                        <p className="mt-3 border-t border-border pt-3 text-sm leading-relaxed text-muted-foreground">
                           {card.explanation}
                         </p>
                       )}
                     </button>
 
-                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                      <span className="truncate">
-                        {card.sourceReference || card.documentTitle || "Source"}
+                    <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5 truncate">
+                        <BookOpen className="h-3.5 w-3.5 shrink-0 text-primary" />
+                        <span className="truncate">
+                          {card.sourceReference ||
+                            card.documentTitle ||
+                            "Study material"}
+                        </span>
                       </span>
                       <button
                         type="button"
                         onClick={() => toggleFlip(card.id)}
-                        className="inline-flex cursor-pointer items-center gap-1 font-medium text-primary hover:underline"
+                        className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 px-2 text-xs font-bold text-primary hover:underline"
                       >
-                        <RotateCw className="h-3 w-3" />
-                        {isFlipped ? "Show Question" : "Show Answer"}
+                        <RotateCw className="h-3.5 w-3.5" />
+                        {isFlipped ? "Show Question" : "Reveal Answer"}
                       </button>
                     </div>
                   </CardContent>

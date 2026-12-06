@@ -1,26 +1,72 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf8ff;
-  --foreground: #131b2e;
-  --card: #ffffff;
-  --card-foreground: #131b2e;
-  --popover: #ffffff;
-  --popover-foreground: #131b2e;
-  --primary: #4f46e5;
-  --primary-foreground: #ffffff;
-  --secondary: #f2f3ff;
-  --secondary-foreground: #131b2e;
-  --muted: #f2f3ff;
-  --muted-foreground: #464555;
-  --accent: #eaedff;
-  --accent-foreground: #3525cd;
-  --destructive: #ba1a1a;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #4f46e5;
-  --radius: 0.5rem;
+  /* ── Warm Paper Surfaces & Deep Teal Ink ───────────────────────────────── */
+  --background: #FBF8F1;
+  --foreground: #17262B;
+  --card: #FFFFFF;
+  --card-foreground: #17262B;
+  --popover: #FFFFFF;
+  --popover-foreground: #17262B;
+  --secondary: #F2EDE2;
+  --secondary-foreground: #17262B;
+  --muted: #F2EDE2;
+  --muted-foreground: #47565A;
+  --subtle-text: #5C696C;
+
+  /* ── Borders & Inputs ──────────────────────────────────────────────────── */
+  --border: #E4DDCD;
+  --outline: #BEB6A4;
+  --outline-strong: #7F7A6E;
+  --input: #7F7A6E;
+
+  /* ── Primary Teal Brand ────────────────────────────────────────────────── */
+  --primary: #00756A;
+  --primary-hover: #005C53;
+  --primary-foreground: #FFFFFF;
+  --primary-soft: #CBEDE6;
+  --primary-soft-2: #CBEDE6;
+  --primary-tint: #00756A;
+  --primary-tint-light: #7F7A6E;
+  --accent: #DFF3EF;
+  --accent-foreground: #005C53;
+  --ring: #00756A;
+
+  /* ── Brand Hero Gradient (Login) ───────────────────────────────────────── */
+  --brand-from: #0B3B40;
+  --brand-via: #0A5A58;
+  --brand-to: #00756A;
+  --brand-highlight: #FFC83D;
+
+  /* ── Semantic Status: Success ──────────────────────────────────────────── */
+  --success: #37760F;
+  --success-foreground: #FFFFFF;
+  --success-text-soft: #2B5E0B;
+  --success-soft: #E3F4D3;
+  --success-bg: #F1FAEA;
+  --success-border: #B5DA98;
+
+  /* ── Semantic Status: Warning ──────────────────────────────────────────── */
+  --warning: #8F5100;
+  --warning-foreground: #FFFFFF;
+  --warning-text-soft: #6F3F00;
+  --warning-soft: #FFEDC2;
+  --warning-bg: #FFF7E3;
+  --warning-border: #EFCB7A;
+
+  /* ── Semantic Status: Destructive ──────────────────────────────────────── */
+  --destructive: #C0292B;
+  --destructive-foreground: #FFFFFF;
+  --destructive-soft: #FDE1DF;
+  --destructive-soft-foreground: #94191C;
+  --destructive-bg: #FEF1F0;
+
+  /* ── Charts (Recharts) ─────────────────────────────────────────────────── */
+  --chart-1: #00756A;
+  --chart-2: #B87900;
+  --chart-3: #7F7A6E;
+
+  --radius: 0.75rem;
 }
 
 @theme inline {
@@ -30,24 +76,55 @@
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-text: var(--subtle-text);
+  --color-border: var(--border);
+  --color-outline: var(--outline);
+  --color-outline-strong: var(--outline-strong);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-2: var(--primary-soft-2);
+  --color-primary-tint: var(--primary-tint);
+  --color-primary-tint-light: var(--primary-tint-light);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-ring: var(--ring);
+  --color-brand-from: var(--brand-from);
+  --color-brand-via: var(--brand-via);
+  --color-brand-to: var(--brand-to);
+  --color-brand-highlight: var(--brand-highlight);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-text-soft: var(--success-text-soft);
+  --color-success-soft: var(--success-soft);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-text-soft: var(--warning-text-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-soft-foreground: var(--destructive-soft-foreground);
+  --color-destructive-bg: var(--destructive-bg);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
   --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -55,50 +132,20 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-heading);
+  font-weight: 800;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes floatSlow {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-}
-
-@keyframes floatReverse {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(8px); }
-}
-
-@keyframes pulseGlow {
-  0%, 100% { opacity: 0.5; transform: scale(0.95); }
-  50% { opacity: 1; transform: scale(1.08); }
-}
-
-@keyframes spinSlow {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-.doodle-float-1 {
-  animation: floatSlow 4.5s ease-in-out infinite;
-  transform-origin: center;
-}
-
-.doodle-float-2 {
-  animation: floatReverse 5.2s ease-in-out infinite;
-  transform-origin: center;
-}
-
-.doodle-pulse-1 {
-  animation: pulseGlow 3s ease-in-out infinite;
-  transform-origin: center;
-}
-
-.doodle-spin-1 {
-  animation: spinSlow 18s linear infinite;
-  transform-origin: 315px 75px;
+.reading-width {
+  max-width: 70ch;
 }
 
 @keyframes spinRing {
@@ -160,4 +207,12 @@ body {
 .animate-indeterminate {
   animation: indeterminateProgress 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

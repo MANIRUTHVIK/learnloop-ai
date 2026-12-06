@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   ClipboardCheck,
-  Sparkles,
   Trash2,
   Clock,
   HelpCircle,
@@ -12,6 +11,8 @@ import {
   AlertCircle,
   CheckCircle2,
   Play,
+  Plus,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +24,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
 
@@ -91,9 +93,7 @@ export function AssessmentsManager({
     }
   }
 
-  function toggleQuestionType(
-    type: "mcq" | "true_false" | "short_answer"
-  ) {
+  function toggleQuestionType(type: "mcq" | "true_false" | "short_answer") {
     setQuestionTypes((prev) =>
       prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
     );
@@ -142,7 +142,7 @@ export function AssessmentsManager({
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Failed to generate assessment.");
+        setError(data.error || "Failed to create assessment.");
         return;
       }
 
@@ -152,7 +152,7 @@ export function AssessmentsManager({
       setTitle("");
       await refreshList();
     } catch {
-      setError("Network error while generating assessment.");
+      setError("Network error while creating assessment.");
     } finally {
       setIsGenerating(false);
     }
@@ -169,23 +169,31 @@ export function AssessmentsManager({
     <div className="space-y-8">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Sparkles className="h-5 w-5 text-primary" />
-            Create AI Assessment
-          </CardTitle>
+          <CardTitle className="text-xl">Create Assessment</CardTitle>
           <CardDescription>
-            Select topics from your processed documents and configure your quiz.
-            Questions are generated directly from your selected study topics.
+            Select topics from your study materials and configure your timed
+            quiz. Objective questions are scored deterministically.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {topicGroups.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Upload and process a document first to extract topics for
-              assessments.
-            </p>
+            <div className="rounded-xl border border-dashed border-border bg-secondary/40 p-6 text-center">
+              <p className="text-base font-bold text-foreground">
+                No study topics available yet
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Upload and process a document first to extract topics for
+                assessments.
+              </p>
+              <Link
+                href="/documents"
+                className="mt-3 inline-block text-sm font-bold text-primary hover:underline"
+              >
+                Upload study notes →
+              </Link>
+            </div>
           ) : (
-            <form onSubmit={handleGenerate} className="space-y-5">
+            <form onSubmit={handleGenerate} className="space-y-6">
               {error && (
                 <Alert variant="destructive">
                   <AlertCircle className="h-4 w-4" />
@@ -193,15 +201,17 @@ export function AssessmentsManager({
                 </Alert>
               )}
               {success && (
-                <Alert className="border-emerald-200 bg-emerald-50 text-emerald-800">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                <Alert className="border-success-border bg-success-bg text-success-text-soft">
+                  <CheckCircle2 className="h-4 w-4 text-success" />
                   <div>{success}</div>
                 </Alert>
               )}
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="space-y-2 sm:col-span-2 lg:col-span-1">
-                  <Label htmlFor="assessmentTitle">Assessment Title</Label>
+                <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
+                  <Label htmlFor="assessmentTitle" className="font-bold">
+                    Assessment Title
+                  </Label>
                   <Input
                     id="assessmentTitle"
                     placeholder="e.g., DBMS Practice Quiz"
@@ -210,24 +220,27 @@ export function AssessmentsManager({
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="qCount">Questions</Label>
-                  <select
+                <div className="space-y-1.5">
+                  <Label htmlFor="qCount" className="font-bold">
+                    Questions
+                  </Label>
+                  <Select
                     id="qCount"
                     value={questionCount}
                     onChange={(e) => setQuestionCount(Number(e.target.value))}
-                    className="flex h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
                   >
                     <option value={5}>5 questions</option>
                     <option value={10}>10 questions</option>
                     <option value={15}>15 questions</option>
                     <option value={20}>20 questions</option>
-                  </select>
+                  </Select>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="diff">Difficulty</Label>
-                  <select
+                <div className="space-y-1.5">
+                  <Label htmlFor="diff" className="font-bold">
+                    Difficulty
+                  </Label>
+                  <Select
                     id="diff"
                     value={difficulty}
                     onChange={(e) =>
@@ -235,60 +248,69 @@ export function AssessmentsManager({
                         e.target.value as "mixed" | "easy" | "medium" | "hard"
                       )
                     }
-                    className="flex h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
                   >
                     <option value="mixed">Mixed</option>
                     <option value="easy">Easy</option>
                     <option value="medium">Medium</option>
                     <option value="hard">Hard</option>
-                  </select>
+                  </Select>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="duration">Duration (Minutes)</Label>
-                  <select
+                <div className="space-y-1.5">
+                  <Label htmlFor="duration" className="font-bold">
+                    Duration
+                  </Label>
+                  <Select
                     id="duration"
                     value={durationMinutes}
                     onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                    className="flex h-9 w-full rounded-md border border-input bg-card px-3 text-sm"
                   >
                     <option value={10}>10 min</option>
                     <option value={15}>15 min</option>
                     <option value={20}>20 min</option>
                     <option value={30}>30 min</option>
-                  </select>
+                  </Select>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label>Question Types</Label>
-                <div className="flex flex-wrap gap-3">
+                <Label className="font-bold">Question Types</Label>
+                <div className="flex flex-wrap gap-2.5">
                   {QUESTION_TYPE_OPTIONS.map((opt) => {
                     const checked = questionTypes.includes(opt.id);
                     return (
-                      <label
+                      <button
                         key={opt.id}
-                        className={`inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-sm transition-colors ${
+                        type="button"
+                        role="checkbox"
+                        aria-checked={checked}
+                        onClick={() => toggleQuestionType(opt.id)}
+                        className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                           checked
                             ? "border-primary bg-accent text-accent-foreground"
-                            : "border-border bg-card text-foreground"
+                            : "border-outline bg-card text-foreground hover:bg-secondary"
                         }`}
                       >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleQuestionType(opt.id)}
-                          className="accent-primary"
-                        />
+                        <span
+                          className={`flex h-4 w-4 items-center justify-center rounded border ${
+                            checked
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-outline-strong bg-card"
+                          }`}
+                        >
+                          {checked && <Check className="h-3 w-3" />}
+                        </span>
                         {opt.label}
-                      </label>
+                      </button>
                     );
                   })}
                 </div>
               </div>
 
               <div className="space-y-3">
-                <Label>Select Topics ({selectedTopicIds.length} selected)</Label>
+                <Label className="font-bold">
+                  Select Topics ({selectedTopicIds.length} selected)
+                </Label>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {topicGroups.map((group) => {
                     const allChecked =
@@ -299,21 +321,21 @@ export function AssessmentsManager({
                     return (
                       <div
                         key={group.documentId}
-                        className="rounded-lg border border-border bg-secondary/20 p-3"
+                        className="rounded-2xl border border-border bg-secondary/40 p-4"
                       >
-                        <div className="mb-2 flex items-center justify-between">
-                          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <div className="mb-3 flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                             {group.documentTitle}
                           </span>
                           <button
                             type="button"
                             onClick={() => toggleAllInDoc(group.topics)}
-                            className="cursor-pointer text-xs font-medium text-primary hover:underline"
+                            className="min-h-[36px] cursor-pointer px-2 text-xs font-bold text-primary hover:underline"
                           >
                             {allChecked ? "Clear" : "Select all"}
                           </button>
                         </div>
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="flex flex-wrap gap-2">
                           {group.topics.map((t) => {
                             const selected = selectedTopicIds.includes(t.id);
                             return (
@@ -321,7 +343,7 @@ export function AssessmentsManager({
                                 key={t.id}
                                 type="button"
                                 onClick={() => toggleTopic(t.id)}
-                                className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs transition-colors ${
+                                className={`min-h-[36px] cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                                   selected
                                     ? "border-primary bg-primary text-primary-foreground"
                                     : "border-border bg-card text-foreground hover:bg-secondary"
@@ -339,16 +361,16 @@ export function AssessmentsManager({
               </div>
 
               <div className="flex justify-end">
-                <Button type="submit" disabled={isGenerating}>
+                <Button type="submit" size="lg" disabled={isGenerating}>
                   {isGenerating ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Generating Assessment...
+                      Creating Assessment...
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4" />
-                      Generate Assessment
+                      <Plus className="h-4 w-4" />
+                      Create Assessment
                     </>
                   )}
                 </Button>
@@ -359,17 +381,19 @@ export function AssessmentsManager({
       </Card>
 
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold tracking-tight">
+        <h2 className="font-heading text-xl font-extrabold tracking-tight text-foreground">
           Saved Assessments ({list.length})
         </h2>
 
         {list.length === 0 ? (
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-              <ClipboardCheck className="mb-3 h-10 w-10 text-muted-foreground/50" />
-              <p className="text-sm font-medium">No assessments created yet</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Configure and generate your first AI assessment above.
+              <ClipboardCheck className="mb-3 h-10 w-10 text-subtle-text" />
+              <p className="text-base font-bold text-foreground">
+                No assessments created yet
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Configure and create your first assessment above.
               </p>
             </CardContent>
           </Card>
@@ -380,21 +404,24 @@ export function AssessmentsManager({
                 <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-semibold">{item.title}</h3>
+                      <h3 className="font-heading text-lg font-extrabold text-foreground">
+                        {item.title}
+                      </h3>
                       <Badge variant="outline">{item.difficulty}</Badge>
                       {item.bestScore !== null && (
-                        <Badge variant="success">
+                        <Badge variant="success" className="tabular-nums">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
                           Best: {Math.round(item.bestScore)}%
                         </Badge>
                       )}
                     </div>
-                    <p className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                    <p className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground tabular-nums">
                       <span className="inline-flex items-center gap-1">
-                        <HelpCircle className="h-3.5 w-3.5" />
+                        <HelpCircle className="h-4 w-4" />
                         {item.questionCount} questions
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5" />
+                        <Clock className="h-4 w-4" />
                         {item.durationMinutes} min
                       </span>
                       <span>
@@ -406,8 +433,8 @@ export function AssessmentsManager({
 
                   <div className="flex items-center gap-2">
                     <Link href={`/assessments/${item.id}`}>
-                      <Button size="sm">
-                        <Play className="h-3.5 w-3.5" />
+                      <Button variant="outline">
+                        <Play className="h-4 w-4" />
                         Start Quiz
                       </Button>
                     </Link>

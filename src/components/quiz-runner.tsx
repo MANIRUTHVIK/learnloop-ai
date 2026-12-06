@@ -7,11 +7,11 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
-  CheckCircle2,
   Play,
   Loader2,
   AlertCircle,
   Send,
+  CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,6 +40,8 @@ interface PreviousAttempt {
   totalQuestions: number;
   completedAt: string | null;
 }
+
+const OPTION_LETTERS = ["A", "B", "C", "D", "E", "F"];
 
 function formatTimer(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -114,7 +116,9 @@ export function QuizRunner({
       router.refresh();
     } catch {
       submittedRef.current = false;
-      setError("Network error while submitting. Your answers are still here—please retry.");
+      setError(
+        "Network error while submitting. Your answers are preserved—please retry."
+      );
       setIsSubmitting(false);
     }
   }, [attemptId, answers, questionTimes, questions, router]);
@@ -171,23 +175,26 @@ export function QuizRunner({
 
   if (!attemptId) {
     return (
-      <div className="space-y-6">
+      <div className="mx-auto max-w-3xl space-y-6">
         <Card>
-          <CardHeader>
-            <div className="mb-2 flex items-center gap-2">
+          <CardHeader className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
               <Badge variant="outline">{assessment.difficulty}</Badge>
-              <Badge variant="secondary">
+              <Badge variant="secondary" className="tabular-nums">
                 {assessment.questionCount} questions
               </Badge>
-              <Badge variant="secondary">
-                {assessment.durationMinutes} minutes
+              <Badge variant="secondary" className="tabular-nums">
+                <Clock className="h-3.5 w-3.5" />
+                {assessment.durationMinutes} min
               </Badge>
             </div>
-            <CardTitle className="text-2xl">{assessment.title}</CardTitle>
-            <CardDescription>
+            <CardTitle className="font-heading text-3xl font-extrabold">
+              {assessment.title}
+            </CardTitle>
+            <CardDescription className="reading-width text-base">
               Question types: {assessment.questionTypes.join(", ").toUpperCase()}.
-              Objective questions are scored deterministically; short-answer
-              questions are graded against stored criteria.
+              Stay focused—your score and explanations will be revealed after you
+              submit.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -197,8 +204,8 @@ export function QuizRunner({
                 <div>{error}</div>
               </Alert>
             )}
-            <div className="flex items-center gap-3">
-              <Button onClick={startQuiz} disabled={isStarting}>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button size="lg" onClick={startQuiz} disabled={isStarting}>
                 {isStarting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -212,7 +219,9 @@ export function QuizRunner({
                 )}
               </Button>
               <Link href="/assessments">
-                <Button variant="outline">Back to Assessments</Button>
+                <Button variant="outline" size="lg">
+                  Back to Assessments
+                </Button>
               </Link>
             </div>
           </CardContent>
@@ -221,19 +230,20 @@ export function QuizRunner({
         {previousAttempts.length > 0 && (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Previous Attempts</CardTitle>
+              <CardTitle className="text-lg">Previous Attempts</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="divide-y divide-border">
               {previousAttempts.map((att) => (
                 <div
                   key={att.id}
-                  className="flex items-center justify-between rounded-lg border border-border px-4 py-2.5 text-sm"
+                  className="flex min-h-[52px] items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
                 >
-                  <div>
-                    <span className="font-medium">
-                      Score: {att.score !== null ? `${Math.round(att.score)}%` : "—"}
+                  <div className="text-sm">
+                    <span className="font-bold text-foreground tabular-nums">
+                      Score:{" "}
+                      {att.score !== null ? `${Math.round(att.score)}%` : "—"}
                     </span>
-                    <span className="ml-3 text-xs text-muted-foreground">
+                    <span className="ml-3 text-muted-foreground tabular-nums">
                       ({att.correctCount ?? 0}/{att.totalQuestions} correct)
                     </span>
                   </div>
@@ -255,13 +265,17 @@ export function QuizRunner({
   const answeredCount = questions.filter(
     (q) => (answers[q.id] ?? "").trim().length > 0
   ).length;
+  const isLowTime = timeRemaining <= 60;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-3 shadow-xs">
+    <div className="mx-auto max-w-3xl space-y-6">
+      {/* Quiet, Distraction-Free Quiz Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4">
         <div>
-          <h1 className="text-base font-semibold">{assessment.title}</h1>
-          <p className="text-xs text-muted-foreground">
+          <h1 className="font-heading text-lg font-extrabold text-foreground">
+            {assessment.title}
+          </h1>
+          <p className="text-sm text-muted-foreground tabular-nums">
             Question {currentIndex + 1} of {questions.length} · {answeredCount}{" "}
             answered
           </p>
@@ -269,15 +283,21 @@ export function QuizRunner({
 
         <div className="flex items-center gap-3">
           <div
-            className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 font-mono text-sm font-semibold tabular-nums ${
-              timeRemaining <= 60
-                ? "border-destructive/40 bg-red-50 text-destructive"
+            aria-label="Time remaining"
+            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 font-mono text-sm font-bold tabular-nums ${
+              isLowTime
+                ? "border-destructive/40 bg-destructive-bg text-destructive-soft-foreground"
                 : "border-border bg-secondary text-foreground"
             }`}
           >
-            <Clock className="h-4 w-4" />
-            {formatTimer(timeRemaining)}
+            {isLowTime ? (
+              <AlertCircle className="h-4 w-4 text-destructive" />
+            ) : (
+              <Clock className="h-4 w-4 text-muted-foreground" />
+            )}
+            <span>{formatTimer(timeRemaining)}</span>
           </div>
+
           <Button onClick={handleSubmit} disabled={isSubmitting}>
             {isSubmitting ? (
               <>
@@ -287,7 +307,7 @@ export function QuizRunner({
             ) : (
               <>
                 <Send className="h-4 w-4" />
-                Submit
+                Submit Quiz
               </>
             )}
           </Button>
@@ -301,7 +321,8 @@ export function QuizRunner({
         </Alert>
       )}
 
-      <div className="flex flex-wrap gap-1.5">
+      {/* Question Navigator */}
+      <div className="flex flex-wrap gap-2">
         {questions.map((q, idx) => {
           const isCurrent = idx === currentIndex;
           const isAnswered = (answers[q.id] ?? "").trim().length > 0;
@@ -310,12 +331,13 @@ export function QuizRunner({
               key={q.id}
               type="button"
               onClick={() => setCurrentIndex(idx)}
-              className={`h-8 w-8 cursor-pointer rounded-md border text-xs font-medium transition-colors ${
+              aria-label={`Question ${idx + 1}${isAnswered ? " (answered)" : ""}`}
+              className={`h-11 min-w-[44px] cursor-pointer rounded-xl border px-2 text-sm font-bold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 isCurrent
                   ? "border-primary bg-primary text-primary-foreground"
                   : isAnswered
-                    ? "border-emerald-300 bg-emerald-50 text-emerald-700"
-                    : "border-border bg-card text-muted-foreground hover:bg-secondary"
+                    ? "border-outline-strong bg-secondary text-foreground"
+                    : "border-border bg-card text-muted-foreground hover:bg-secondary/60"
               }`}
             >
               {idx + 1}
@@ -326,24 +348,25 @@ export function QuizRunner({
 
       {currentQuestion && (
         <Card>
-          <CardHeader>
-            <div className="mb-2 flex items-center justify-between">
+          <CardHeader className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
               <Badge variant="outline">
                 {currentQuestion.type.replace("_", " ").toUpperCase()}
               </Badge>
               <Badge variant="secondary">{currentQuestion.difficulty}</Badge>
             </div>
-            <CardTitle className="text-lg leading-relaxed">
+            <CardTitle className="reading-width text-xl leading-relaxed text-foreground">
               {currentIndex + 1}. {currentQuestion.questionText}
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-5">
             {(currentQuestion.type === "mcq" ||
               currentQuestion.type === "true_false") &&
               currentQuestion.options && (
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   {currentQuestion.options.map((opt, i) => {
                     const selected = answers[currentQuestion.id] === opt;
+                    const letter = OPTION_LETTERS[i] ?? String(i + 1);
                     return (
                       <button
                         key={i}
@@ -354,15 +377,26 @@ export function QuizRunner({
                             [currentQuestion.id]: opt,
                           }))
                         }
-                        className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-4 py-3 text-left text-sm transition-colors ${
+                        className={`flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-base transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                           selected
-                            ? "border-primary bg-accent font-medium text-accent-foreground"
-                            : "border-border bg-card hover:bg-secondary/50"
+                            ? "border-primary bg-accent font-bold text-foreground ring-1 ring-primary"
+                            : "border-outline bg-card text-foreground hover:bg-secondary/60"
                         }`}
                       >
-                        <span>{opt}</span>
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-extrabold ${
+                              selected
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-outline bg-secondary text-muted-foreground"
+                            }`}
+                          >
+                            {letter}
+                          </span>
+                          <span>{opt}</span>
+                        </div>
                         {selected && (
-                          <CheckCircle2 className="h-4 w-4 text-primary" />
+                          <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
                         )}
                       </button>
                     );
@@ -372,8 +406,8 @@ export function QuizRunner({
 
             {currentQuestion.type === "short_answer" && (
               <textarea
-                rows={4}
-                placeholder="Type your answer here..."
+                rows={5}
+                placeholder="Write your answer clearly..."
                 value={answers[currentQuestion.id] ?? ""}
                 onChange={(e) =>
                   setAnswers((prev) => ({
@@ -381,11 +415,11 @@ export function QuizRunner({
                     [currentQuestion.id]: e.target.value,
                   }))
                 }
-                className="w-full rounded-lg border border-input bg-card p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="w-full rounded-xl border border-outline-strong bg-card p-4 text-base leading-relaxed text-foreground placeholder:text-subtle-text focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             )}
 
-            <div className="flex items-center justify-between pt-4">
+            <div className="flex items-center justify-between pt-2">
               <Button
                 variant="outline"
                 disabled={currentIndex === 0}

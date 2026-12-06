@@ -2,7 +2,15 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { and, asc, eq, sql } from "drizzle-orm";
-import { ArrowLeft, BookMarked, FileText, Layers } from "lucide-react";
+import {
+  ArrowLeft,
+  BookMarked,
+  FileText,
+  Layers,
+  CheckCircle2,
+  AlertCircle,
+  Clock,
+} from "lucide-react";
 import { getDb } from "@/db";
 import { documents, documentChunks, topics } from "@/db/schema";
 import { getSession } from "@/lib/auth/session";
@@ -63,10 +71,10 @@ async function DocumentDetailContent({
 
   return (
     <AppShell user={{ name: session.name, email: session.email }}>
-      <div className="mb-6">
+      <div className="mb-8">
         <Link
           href="/documents"
-          className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          className="mb-4 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Documents
@@ -74,69 +82,76 @@ async function DocumentDetailContent({
 
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="font-heading text-3xl font-extrabold tracking-tight text-foreground">
               {doc.title}
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-base text-muted-foreground tabular-nums">
               {doc.originalFilename} · {doc.pageCount ?? 1} pages/slides ·{" "}
-              {chunkAgg?.count ?? 0} indexed chunks
+              {chunkAgg?.count ?? 0} indexed sections
             </p>
           </div>
-          <Badge
-            variant={
-              doc.processingStatus === "completed"
-                ? "success"
-                : doc.processingStatus === "failed"
-                  ? "destructive"
-                  : "secondary"
-            }
-          >
-            {doc.processingStatus}
-          </Badge>
+          {doc.processingStatus === "completed" ? (
+            <Badge variant="success">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Processed
+            </Badge>
+          ) : doc.processingStatus === "failed" ? (
+            <Badge variant="destructive">
+              <AlertCircle className="h-3.5 w-3.5" />
+              Failed
+            </Badge>
+          ) : (
+            <Badge variant="warning">
+              <Clock className="h-3.5 w-3.5" />
+              {doc.processingStatus}
+            </Badge>
+          )}
         </div>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-8">
         <section className="space-y-4">
           <div className="flex items-center gap-2">
             <BookMarked className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-semibold">
+            <h2 className="font-heading text-xl font-extrabold text-foreground">
               Structured Knowledge Outline ({parentTopics.length} topics)
             </h2>
           </div>
 
           {parentTopics.length === 0 ? (
             <Card>
-              <CardContent className="py-8 text-center text-sm text-muted-foreground">
+              <CardContent className="py-10 text-center text-base text-muted-foreground">
                 No topics extracted for this document yet.
               </CardContent>
             </Card>
           ) : (
-            <div className="grid gap-4">
+            <div className="grid gap-5">
               {parentTopics.map((topic) => {
                 const subs = subtopicsByParent.get(topic.id) ?? [];
                 const defs = topic.keyDefinitions ?? [];
                 return (
                   <Card key={topic.id}>
                     <CardHeader>
-                      <CardTitle className="text-base">{topic.name}</CardTitle>
+                      <CardTitle className="text-xl">{topic.name}</CardTitle>
                       {topic.description && (
-                        <CardDescription>{topic.description}</CardDescription>
+                        <CardDescription className="reading-width text-base">
+                          {topic.description}
+                        </CardDescription>
                       )}
                     </CardHeader>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-5">
                       {defs.length > 0 && (
-                        <div className="space-y-2">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <div className="space-y-2.5">
+                          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                             Key Definitions &amp; Concepts
                           </p>
-                          <div className="grid gap-2 sm:grid-cols-2">
+                          <div className="grid gap-3 sm:grid-cols-2">
                             {defs.map((d, i) => (
                               <div
                                 key={i}
-                                className="rounded-lg border border-border bg-secondary/40 p-3 text-sm"
+                                className="rounded-xl border border-border bg-secondary/50 p-4 text-sm leading-relaxed"
                               >
-                                <span className="font-semibold text-foreground">
+                                <span className="font-bold text-foreground">
                                   {d.term}:{" "}
                                 </span>
                                 <span className="text-muted-foreground">
@@ -149,20 +164,22 @@ async function DocumentDetailContent({
                       )}
 
                       {subs.length > 0 && (
-                        <div className="space-y-2">
-                          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <div className="space-y-2.5">
+                          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                             <Layers className="h-3.5 w-3.5" />
                             Subtopics
                           </p>
-                          <div className="grid gap-2 sm:grid-cols-2">
+                          <div className="grid gap-3 sm:grid-cols-2">
                             {subs.map((sub) => (
                               <div
                                 key={sub.id}
-                                className="rounded-lg border border-border p-3"
+                                className="rounded-xl border border-border bg-card p-4"
                               >
-                                <p className="text-sm font-medium">{sub.name}</p>
+                                <p className="text-sm font-bold text-foreground">
+                                  {sub.name}
+                                </p>
                                 {sub.description && (
-                                  <p className="mt-1 text-xs text-muted-foreground">
+                                  <p className="mt-1 text-sm text-muted-foreground">
                                     {sub.description}
                                   </p>
                                 )}
@@ -182,18 +199,20 @@ async function DocumentDetailContent({
         {doc.extractedText && (
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
+              <CardTitle className="flex items-center gap-2 text-lg">
                 <FileText className="h-4 w-4 text-primary" />
-                Extracted Text Preview
+                Extracted Study Material Text
               </CardTitle>
               <CardDescription>
-                Extracted study material text
+                Full text used for flashcards, quizzes, and tutor answers
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <pre className="max-h-96 overflow-y-auto whitespace-pre-wrap rounded-lg border border-border bg-secondary/30 p-4 font-sans text-xs leading-relaxed text-foreground">
-                {doc.extractedText}
-              </pre>
+              <div className="max-h-96 overflow-y-auto rounded-xl border border-border bg-background p-5">
+                <div className="reading-width whitespace-pre-wrap text-base leading-relaxed text-foreground">
+                  {doc.extractedText}
+                </div>
+              </div>
             </CardContent>
           </Card>
         )}
